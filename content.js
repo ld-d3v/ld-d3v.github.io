@@ -55,6 +55,20 @@ const RESUME_CONTENT = {
                 ],
             },
             {
+                name: "Zod Software",
+                links: {
+                    live: "https://zodsoftware.com/",
+                },
+                roles: [
+                    {
+                        title: "owner",
+                        date: { start: "Oct 2026", end: "Present" },
+                        lines: ["Building fun stuff after work."],
+                        techs: [],
+                    },
+                ],
+            },
+            {
                 name: "AceRocket",
                 date: { start: "Dec 2024", end: "Mar 2025" },
                 roles: [
