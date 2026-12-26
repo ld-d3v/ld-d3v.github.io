@@ -211,11 +211,5 @@ And as an interactive terminal shell:
 
 It works, and the habits mostly pay for themselves. Mostly.
 
-It also has holes. There is no graphic UI yet. Windows is not built yet, only
-POSIX. And the caps will bite me again, because I will forget one.
-
-If you take one thing from this post, take this: pick a rule, write down what
-it costs, and keep it only while it pays. Everything else is taste.
-
 Next I will probably write about the event queue, and about keeping one code
 base working on both Windows and POSIX. We will see which one I finish first.
