@@ -10,6 +10,10 @@ summary: How I write C++ in my engine, what each habit costs, and a few tips.
 I have used C++ for a while. I am not an expert. I just want to share how I
 write it in Ngine2, and what each habit costs me.
 
+Ngine2 is the new version of [zod-ngine](https://github.com/lukedaoo/zod-ngine),
+my older engine. The new one replaces C99 with C++. It is a hobby project. I
+work on it in my spare time.
+
 ## C with classes
 
 I write C with classes. Simple over clever. If I need a loop, I write a loop.
