@@ -1,14 +1,19 @@
 const HEADER_CONTENT = {
     name: "Loc Dao (LD)",
+    subtext: "nothing",
 
     links: [
-        { label: "home", href: "#/" },
-        { label: "email", href: "mailto:locdao.fw@gmail.com" },
-        { label: "github", href: "https://github.com/lukedaoo" },
-        { label: "linkedin", href: "https://www.linkedin.com/" },
-        { label: "updates", href: "#/updates" },
-        { label: "blogs", href: "#/blogs" },
-        { label: "decks", href: "#/decks" },
+        [
+            { label: "home", href: "#/" },
+            { label: "email", href: "mailto:locdao.fw@gmail.com" },
+            { label: "github", href: "https://github.com/lukedaoo" },
+            { label: "linkedin", href: "https://www.linkedin.com/" },
+        ],
+        [
+            { label: "updates", href: "#/updates" },
+            { label: "blogs", href: "#/blogs" },
+            { label: "decks", href: "#/decks" },
+        ],
     ],
 };
 
@@ -110,7 +115,9 @@ const RESUME_CONTENT = {
                     {
                         name: "zcode-review",
                         date: { start: "Oct 2026", end: "Oct 2026" },
-                        lines: ["Review local Git changes before committing them in a GitHub-style HTML page."],
+                        lines: [
+                            "Review local Git changes before committing them in a GitHub-style HTML page.",
+                        ],
                         links: {
                             code: "https://github.com/lukedaoo/zself-code-review",
                             live: "https://lukedaoo.github.io/zself-code-review/",

@@ -1,7 +1,7 @@
 # zpw bundle in lib/
 # make zpw        re-download the pinned release
 # make zpw-local  build zpw from ZPW_LOCAL and copy it (dev only)
-ZPW_VERSION := v1.0.0
+ZPW_VERSION := v1.0.2
 ZPW_URL := https://github.com/lukedaoo/zpw/releases/download/$(ZPW_VERSION)
 
 ZPW_LOCAL ?= ../zod/zpw
