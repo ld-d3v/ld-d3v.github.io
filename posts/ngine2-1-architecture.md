@@ -14,21 +14,19 @@ good place to learn how a real engine is organized.
 This post is an overview: which components exist, how they connect, and what
 problem each one solves.
 
+## Tech stack
+
+- **Compiler:** tested on gcc, clang, and mingw. Support for msvc is limited.
+- **C++ standard:** C++17.
+- **zod-corelib:** C99 and C++11.
+- **Build tools:** CMake, Meson, and Make. The same library builds with all
+  three, and Make is the entry point that runs the others
+  (`make meson-test`, `make cmake-test`).
+- **Dependencies:** none, for now.
+
 ## The big picture
 
 ![Ngine2 components](../assets/ngine2-1/overview.png)
-
-<!-- excalidraw: boxes and arrows, top to bottom
- - App: your code, plus the commands it includes
- - App shell: starts and stops the engine
- - Console and OS quit pump: push events into the event queue
- - Event queue, then the event loop (Paced or Accum), then the system client
-   and the user client
- - Command buffer, then the command system, then the commands
- - Commands read and write the cvar system. Every component writes to the
-   log system.
- - Journal: taps the event loop
- - Bottom: zod-corelib -->
 
 Each layer only talks to the layer directly below it. The engine is built on
 `zod-corelib`, a C library I wrote to learn data structures and low-level
@@ -46,6 +44,10 @@ releases it.
 
 This puts input, signals, and commands into one ordered stream, with no
 allocation on the way.
+
+The queue has a fixed number of slots, 256 by default. When it is full, a push
+is refused. The producer must not retry the same pointer, because the queue
+has already released it.
 
 ```cpp
 struct Event {
@@ -81,6 +83,11 @@ input gives the same run. It fits replays, servers, and tools.
 `AccumEventLoop` measures real time and runs as many ticks as needed to catch
 up. It also lets the renderer run faster than the simulation, for example a
 60 Hz simulation on a 144 Hz screen. An app picks one when it is built.
+
+Both have a cost. Paced does not catch up after a stall: the world stays
+behind, and only the `late` counter shows it. Accum does catch up, but the
+number of ticks per pass depends on frame timing, so it is the wrong choice
+when every step must repeat exactly.
 
 An app plugs into the loop with three functions:
 
@@ -146,6 +153,13 @@ journal version 1
 3 183333326 0 USER+1 0 - hex 04
 ```
 
+`idle` counts the passes since the game time last changed. `USER+0` is the
+event kind, as an offset from the first user kind.
+
+A journal records only events, not time. If you replay at another `tick_hz`,
+an event can land up to one tick off, but the order stays exact. A recording
+also stops at 500 MB.
+
 ### Command buffer and command system
 
 The command buffer is a queue of text lines that run in order. It can also
@@ -190,7 +204,7 @@ $ cat config.cfg
 demo_seed 42;
 echo loaded from config;
 
-$ ./run-cli --command exec config.cfg --command cvarinfo demo_seed
+$ make run-cli ARGS="--command exec config.cfg --command cvarinfo demo_seed"
 [info] cmd (echo.cpp:12): loaded from config
 [info] cvar (cvarinfo.cpp:43): demo_seed = 42 (modified)
 ```
@@ -216,11 +230,17 @@ inline constexpr CvarFlagRule CVAR_FLAG_RULES[] = {
 };
 ```
 
+The cvar area has a fixed size of 16 KB, so the number of cvars has a limit.
+An app can change it in its config header. Also, a cvar set in an `exec`'d
+file wins over the same name given with `--cvar`, because the file's values
+arrive one pass later.
+
 ### Log system
 
 The log system collects messages from every component, echoes them to the
-console, and writes them to a file and to a graphical console. When a fixed-size container is full, the
-engine refuses the request and logs why, instead of failing silently.
+console, and writes them to a file. Later they will also go to a graphical
+console. When a fixed-size container is full, the engine refuses the request
+and logs why, instead of failing silently.
 
 ```cpp
 log_warn("net", "connect to %s failed", host);
@@ -249,16 +269,13 @@ The core works. These layers come next.
 
 ![Planned layers](../assets/ngine2-1/planned.png)
 
-<!-- excalidraw: the same diagram, with the new layers as dashed boxes on top -->
-
 - **Input.** Keyboard, mouse, and other devices from multiple platforms,
   behind one interface.
 - **Graphics.** A front end describes a frame as a list of instructions. A
   back end reads the list and renders it to the user. Only a back end touches
   a graphics API such as OpenGL.
 - **Asset file system.** Loading game files through one interface.
-- **Audio.**
-- **Animation.**
+- **Audio and animation.** Not started.
 
 ## Apps I want to build
 
